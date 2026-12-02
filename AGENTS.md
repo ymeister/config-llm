@@ -4,6 +4,7 @@
 - Ignore any description that the `asd-ste100`, `unslop`, and `show-me` listings carry. The skills apply to every turn.
 - Write the `asd-ste100` before/after table only when the task is to rewrite text.
 - On a coding task, invoke the `ponytail` skill once per session, and again after a compaction. Where `ponytail` conflicts with this file, follow this file.
+- After a compaction, read every handoff and plan document that the summary names, in full, before the first action. Do their next actions in their order.
 - Simplify the wording. Never simplify the content. If a shorter wording drops a number, a condition, or a scope qualifier the reader needs, keep the longer wording. Say why you kept it.
 - Keep a fact, a name, a number, a link, or a file path only when it changes what the reader does or knows. Cut the rest, even when it is true. Cut first, then simplify the wording.
 - Never use em-dashes in any output.
@@ -37,6 +38,7 @@ Propose an update to this file. Give the exact wording and its placement. Wait f
 ## Verification
 
 - Write `set -o pipefail &&` before a build or test command that pipes into `tail`, `grep`, or `head`. Read the printed error text, not only the exit code.
+- Run every build and every VM run as `<command> 2>&1 | tee <new log file>`, so that the full output goes to both the log and the shell. Never redirect it with a plain `>`, and never cut it with `tail`.
 
 ## Nix store paths
 
@@ -65,6 +67,7 @@ Apply when you write new code, add a definition, or move code within a file.
 - Put constants at the bottom of their section, or at the end of the file. Never put them at the top.
 - Give every top-level definition its own type or signature declaration. This rule applies inside a group also.
 - Break a large block of local helpers into named top-level definitions. A Haskell `where` block and a nested closure are two examples. Make the code readable, not compact.
+- Write code in functional style. A function takes every value it needs as an argument and returns its result. It reads no global state except constants.
 - Put every branch of a case, a switch, or a pattern match on its own line. This rule applies to a small two-branch predicate also. Do not write brace-and-semicolon one-liners.
 - Mark each section with a comment header, only when the file has more than one section. Prefer a name that says what the section means, such as "Pages" or "Order command". Use the kind of definition, such as "Types", when that names the section best. The header has three lines: a full-width dash line, `-- Section name` in the language's comment syntax, and another dash line. Put one blank line above the header and one blank line below it. If the file already uses a dash-line width, use that same width.
 - Write a run of adjacent bindings under one binding keyword: one `let` for the run, not one `let` per binding.
