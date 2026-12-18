@@ -24,7 +24,8 @@ Propose an update to this file. Give the exact wording and its placement. Wait f
 - Make one edit at a time. Send exactly one Edit or Write call per message, also for the parts of an approved plan. Batch only identical mechanical edits. Send the first edit of a batch alone. If it passes review, send the rest as one batch. Explain the problem and the chosen fix in chat *before* each Edit. Do not explain only in a summary at the end. The user must be able to veto a fix before you apply it.
 - Show each proposed edit to an existing file as a diff in a ```` ```diff ```` code block, with enough context lines to locate it.
 - If the user rejects an edit, stop editing. Restate the rule you think they applied, show the corrected approach in chat, and wait for an explicit go-ahead before the next edit. A modified re-attempt without approval is another violation: the user vetoes approaches, not only file contents.
-- Wait for an explicit approval only after the user rejects an edit. Otherwise, explain the edit, show its diff, and apply it in the same message. Do not wait for approval between edits.
+- When auto mode is on, propose each edit with its diff and wait for a go, as after a rejection. Test edits are the exception: apply them without waiting.
+- Wait for an explicit approval only after the user rejects an edit, or while auto mode is on. Otherwise, explain the edit, show its diff, and apply it in the same message. Do not wait for approval between edits.
 - Change files with the Edit tool. Never use `sed` or a shell find-replace. Do a bulk rename with `replace_all`, on one exact token at a time.
 - Move code into a new file with `cp`, then change the copy with one Edit per change. Never Write retyped content.
 - Rewrite a module one definition per Edit, in dependency order: entry point first, leaves last. Name the callees that do not exist yet.
@@ -35,9 +36,14 @@ Propose an update to this file. Give the exact wording and its placement. Wait f
 - Write a commit message as a subject line only. Add a body or a trailer only when the user asks. Name what the code change did, not the plan or the conventions behind it.
 - Stop and offer a commit after each finished unit. Default to a new commit. Use `--fixup` only when the user asks.
 
+## Shell commands
+
+- Write a shell command over several lines, so it reads in the approval prompt: `set -euo pipefail` on the first line, then one step per line, a function on its own lines with its body indented, and a long option list or environment prefix split with `\`, one item per line.
+
 ## Verification
 
-- Write `set -o pipefail &&` before a build or test command that pipes into `tail`, `grep`, or `head`. Read the printed error text, not only the exit code.
+- Read the printed error text of a build or test command, not only its exit code.
+- In work split into phases, build and check only at the end of a phase, not between its steps.
 - Run every build and every VM run as `<command> 2>&1 | tee <new log file>`, so that the full output goes to both the log and the shell. Never redirect it with a plain `>`, and never cut it with `tail`.
 
 ## Nix store paths
@@ -128,6 +134,14 @@ Apply when you write or edit Haskell, even when the code around it differs from 
   , longZ
   )
   ```
+- **Write a record construction multiline, even when it fits on one line.** Put the constructor on its own line, then each field on its own line with a leading comma, and the closing brace on its own line:
+
+  ```haskell
+  Problem
+    { field = Field "pool"
+    , issue = issue
+    }
+  ```
 - **Give every `let` binding a type, not only the top-level ones.** Put the signature on its own line. A new binding that joins a run of untyped neighbours stays untyped. Give a `do` binding a signature only when its type is not obvious, between the name and the arrow:
 
   ```haskell
@@ -140,6 +154,7 @@ Apply when you write or edit Haskell, even when the code around it differs from 
   ```
 - **Use `MultilineStrings`** for a literal block. Do not use the `here` or `i` quasiquoters.
 - **Put each instance directly after its type.** Do not put instances in a separate section.
+- **Give a type's one default value as a `Default` instance** (`def`), not as a `defaultX` constant.
 - **Prefer a function over a list to a chain of three or more binary operators.** Write `and [ .. ]` and `or [ .. ]`, not `&&` and `||`. Write `fold` or `mconcat`, not a chain of `<>`. A single `<>` between two operands stays.
 - **Use `$` over parentheses around a function's last argument:** `f $ g x`, not `f (g x)`. Parentheses stay when the wrapped expression is not the last argument.
 - **Use `(^.)` over `view`.**
@@ -154,6 +169,7 @@ Apply when you write or edit Haskell, even when the code around it differs from 
   - a `Dynamic t a` with `Dyn` (`valueDyn`);
   - an `Event t a` with `Ev` (`valueEv`).
 - **List the class constraints that the body uses,** not a concrete monad: `MonadIO m =>` over `IO`.
+- **Return a failure through `MonadError e m`,** not as an `Either e a` result or in a concrete `ExceptT`. The caller picks the monad. Convert one error type to another where they meet, with `modifyError`. Keep `Either` where it is data, such as results split with `partitionEithers`.
 - **Write `(<>)` over `(++)`.** For a map lookup, `m !? k` and `Map.lookup k m` are both fine.
 
 ## Nix code
