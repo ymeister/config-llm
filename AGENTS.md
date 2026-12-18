@@ -27,7 +27,7 @@ Propose an update to this file. Give the exact wording and its placement. Wait f
 - When auto mode is on, propose each edit with its diff and wait for a go, as after a rejection. Test edits are the exception: apply them without waiting.
 - Wait for an explicit approval only after the user rejects an edit, or while auto mode is on. Otherwise, explain the edit, show its diff, and apply it in the same message. Do not wait for approval between edits.
 - Change files with the Edit tool. Never use `sed` or a shell find-replace. Do a bulk rename with `replace_all`, on one exact token at a time.
-- Move code into a new file with `cp`, then change the copy with one Edit per change. Never Write retyped content.
+- Move code into a new file with `cp`, then edit the copy into its new shape, one Edit per change. The copy is only the start: the move and its changes form one unit, with no verbatim copy as a step of its own. Never Write retyped content.
 - Rewrite a module one definition per Edit, in dependency order: entry point first, leaves last. Name the callees that do not exist yet.
 
 ## Staging and commits
